@@ -73,3 +73,6 @@
 [submodule "tools/commandline-tools"]
 	path = tools/commandline-tools
 	url = https://github.com/nasa/cfs-commandline-tools.git
+[submodule "apps/ice_ship_gnc"]
+	path = apps/ice_ship_gnc
+	url = https://github.com/Yuguymooloo/ice_ship_gnc.git
