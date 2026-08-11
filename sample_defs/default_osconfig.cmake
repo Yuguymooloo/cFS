@@ -33,6 +33,3 @@
 # module cannot be loaded or a file cannot be opened for some reason.
 #
 set(OSAL_CONFIG_DEBUG_PRINTF TRUE)
-
-# The maximum number of mutexes to support
-set(OSAL_CONFIG_MAX_MUTEXES 40)

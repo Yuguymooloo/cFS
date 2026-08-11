@@ -46,6 +46,3 @@ add_compile_options_if_available(C
   -Wno-stringop-overflow   # Inhibit string operation overflow warnings
   -Wno-stringop-truncation # Inhibit string operation truncation warnings
 )
-
-# Include Global Headers
-include_directories(${MISSION_DEFS}/inc)

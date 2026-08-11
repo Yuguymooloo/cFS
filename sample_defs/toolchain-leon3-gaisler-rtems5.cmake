@@ -9,10 +9,6 @@
 # recognize RTEMS as a system name.  An example of this is distributed with
 # the pc-rtems PSP.
 
-# This specific toolchain example is based on the off the RCC 1.3.2 toolchain
-# from Gaisler.  It can be downloaded from here:
-# https://download.gaisler.com/anonftp/rcc/rcc-1.3/1.3.2/
-
 # Basic cross system configuration
 set(CMAKE_SYSTEM_NAME       RTEMS)
 set(CMAKE_SYSTEM_PROCESSOR  sparc)
@@ -61,14 +57,13 @@ set(RTEMS_BSP_SPECS_FLAGS   "-qbsp=leon3")
 # Exception handling is very iffy.  These two options disable eh_frame creation.
 set(CMAKE_C_COMPILE_OPTIONS_PIC -fno-exceptions -fno-asynchronous-unwind-tables)
 
-set(XTOOL_BASE_DIR "/opt")
-
-# specify the cross compiler - adjust accord to compiler installation
-SET(TOOLCHAIN_VARIANT "rcc-1.3.2-gcc"
-    CACHE STRING "Specific compiler variant to use")
-
-SET(RTEMS_TOOLS_PREFIX "${XTOOL_BASE_DIR}/${TOOLCHAIN_VARIANT}"
-    CACHE PATH "Location of the RCC cross toolchain to use")
+# The TOOLS and BSP are allowed to be installed in different locations.
+# If the README was followed they will both be installed under $HOME
+# By default it is assumed the BSP is installed to the same directory as the tools
+SET(RTEMS_TOOLS_PREFIX "/opt/rcc-1.3.1-gcc" CACHE PATH
+    "RTEMS tools install directory")
+SET(RTEMS_BSP_PREFIX "/opt/rcc-1.3.1-gcc/sparc-gaisler-rtems${CMAKE_SYSTEM_VERSION}" CACHE PATH
+    "RTEMS BSP install directory")
 
 #+---------------------------------------------------------------------------+
 #| Common RTEMS toolchain statements

@@ -70,7 +70,7 @@
 # The MISSION_NAME will be compiled into the target build data structure
 # as well as being passed to "git describe" to filter the tags when building
 # the version string.
-SET(MISSION_NAME "SampleMission")
+SET(MISSION_NAME "IceShipMission")
 
 # SPACECRAFT_ID gets compiled into the build data structure and the PSP may use it.
 # should be an integer.
@@ -87,25 +87,7 @@ SET(SPACECRAFT_ID 0x42)
 # This list is effectively appended to every TGTx_APPLIST in targets.cmake.
 # Example:
 list(APPEND MISSION_GLOBAL_APPLIST sample_app sample_lib)
-
-LIST(APPEND MISSION_GLOBAL_APPLIST cf)
-LIST(APPEND MISSION_GLOBAL_APPLIST hs)
-LIST(APPEND MISSION_GLOBAL_APPLIST md)
-LIST(APPEND MISSION_GLOBAL_APPLIST mm)
-LIST(APPEND MISSION_GLOBAL_APPLIST cs)
-LIST(APPEND MISSION_GLOBAL_APPLIST fm)
-LIST(APPEND MISSION_GLOBAL_APPLIST lc)
-LIST(APPEND MISSION_GLOBAL_APPLIST sc)
-LIST(APPEND MISSION_GLOBAL_APPLIST ds)
-LIST(APPEND MISSION_GLOBAL_APPLIST hk)
-
-# Some apps do not have EDS support yet.
-# These should not be included by default when building with EDS.
-if (NOT CFE_EDS_ENABLED AND SIMULATION STREQUAL "native")
-    LIST(APPEND MISSION_GLOBAL_APPLIST sbn)
-    LIST(APPEND MISSION_GLOBAL_APPLIST sbn_udp)
-    LIST(APPEND MISSION_GLOBAL_APPLIST sbn_f_remap)
-endif()
+list(APPEND MISSION_GLOBAL_APPLIST ice_ship_gnc)
 
 # The "MISSION_GLOBAL_STATIC_APPLIST" is similar to MISSION_GLOBAL_APPLIST
 # but the apps are statically linked.
@@ -120,30 +102,15 @@ SET(FT_INSTALL_SUBDIR "host/functional-test")
 # Each target board can have its own HW arch selection and set of included apps
 SET(MISSION_CPUNAMES cpu1)
 
-# Skip cpu2 on the pc686_rtems5 configuration, as it becomes a resource drain
-# (the images on this configuration are much larger)
-if (NOT SIMULATION STREQUAL "i686-rtems5")
-    list(APPEND MISSION_CPUNAMES cpu2)
-endif ()
-
-# The "cpu1" is a contrived example of a main processor, running
-# all the CFS apps.  RISCV-64 is selected as the platform
-# to line up with expectations of next-gen flight hardware.
 SET(cpu1_PROCESSORID 1)
 SET(cpu1_APPLIST ci_lab to_lab sch_lab)
-SET(cpu1_SYSTEM riscv64-poky-linux)
+SET(cpu1_FILELIST cfe_es_startup.scr)
+SET(cpu1_SYSTEM i686-linux-gnu)
 
-# The "cpu2" is a contrived example of a helper system,
-# using a big-endian processor by default.  This emulates
-# a heterogeneous deployment where a big- and little-
-# endian processor must work together in the same system.
+# CPU2 example.  This is not built by default anymore but
+# serves as an example of how one would configure multiple cpus.
 SET(cpu2_PROCESSORID 2)
 SET(cpu2_APPLIST ci_lab to_lab sch_lab)
-SET(cpu2_SYSTEM mips32r2-poky-linux)
+SET(cpu2_FILELIST cfe_es_startup.scr)
+SET(cpu2_SYSTEM i686-linux-gnu)
 
-# the EDS build always uses runtime mids, so in this configuration
-# we can save a lot of resources by sharing the same platform config
-if (CFE_EDS_ENABLED)
-   set(cpu1_PLATFORM default)
-   set(cpu2_PLATFORM default)
-endif (CFE_EDS_ENABLED)
