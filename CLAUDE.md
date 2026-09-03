@@ -9,8 +9,7 @@ Config: `native_std`. Each config builds into its own `build-<config>/`.
 
 ```sh
 make native_std.prep
-make native_std
-make native_std-install
+make native_std.install
 cd build-native_std/exe/cpu1 && ./core-cpu1
 ```
 
@@ -28,6 +27,8 @@ Check target names against the top-level `Makefile`.
 - No dynamic allocation after init.
 - Tables: edit the `.c` source, not the `elf2cfetbl` output.
 - Never commit `build-*/`.
+- Prefer Edit/Write tool over Bash.
+- Wait for user to give permission before acting.
 
 Match `apps/sample_app` conventions over generic C.
 
@@ -68,6 +69,30 @@ Config scope, narrowest to broadest — narrow may depend on broad, never revers
 Config files ship as `config/default_<mod>_*.h`. To override, copy into the `_defs`
 dir **without** the `default_` prefix — CMake prefers that copy. Don't edit the
 default in place.
+
+## Config file lists (`mission_build.cmake` / `arch_build.cmake`)
+
+`generate_configfile_set` emits one wrapper header per listed name — mission into
+`build-<cfg>/inc`, arch into `build-<cfg>/<arch>/<cpu>/inc`. Include order is
+**mission → arch → `fsw/inc`**, so mission shadows arch shadows hand-written.
+
+| List | Files |
+| --- | --- |
+| mission | `fcncode_values` `interface_cfg_values` `mission_cfg` `msgdefs` `msg` `msgstruct` `tbldefs` `tbl` `tblstruct` `topicid_values` `extern_typedefs` `perfids` |
+| arch | `internal_cfg_values` `platform_cfg` `perfids` `msgids` `msgid_values` |
+
+- `perfids` goes in **both** lists.
+- `msgids` / `msgid_values` go in **arch only**. Only the arch wrapper adds the
+  `BUILD_CONFIG` prefixes (`default`, `cpu1`), so only it searches
+  `<defs>/default_*.h`, `<defs>/cpu1_*.h`, `<defs>/default/`, `<defs>/cpu1/` (each
+  plus a `config/` subdir) — the prefixes apply separately, there is no combined
+  `default_cpu1_` name. Listing these at mission scope shadows that copy and
+  silently drops per-CPU overrides.
+- Every listed name needs a matching `config/default_<name>` or a defs override.
+  Missing one emits an *empty* wrapper that shadows the real `fsw/inc` header —
+  symptom is an undefined macro that is plainly defined in the source tree.
+- `<mod>_topicids.h` is not a config file: it lives in `fsw/inc` and belongs in
+  neither list. Only `<mod>_topicid_values.h` is listed.
 
 INTERFACE-scope headers (`fcncodes`, `msgdefs`, `msgstruct`, `tbldefs`, `tblstruct`,
 `interface_cfg`, `eventids`) define the inter-processor contract. Changing them
